@@ -1,0 +1,40 @@
+name: Build
+
+# Builds the Mac app for every pull request. It does not run the app or test dictation.
+on:
+  pull_request:
+  workflow_dispatch: # lets the owner start a build by hand
+
+permissions:
+  contents: read
+
+# A new push to the same pull request replaces the build in progress
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build on macOS
+    runs-on: macos-26 # standard runner: free for public repos
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project Utter.xcodeproj -scheme Utter -configuration Release \
+            -derivedDataPath build build 2>&1 | tee build.log | grep -E "error:|warning: .*Utter/|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" build.log || { tail -50 build.log; exit 1; }
+
+      - name: Check the built app
+        run: codesign --verify --deep --strict build/Build/Products/Release/Utter.app
