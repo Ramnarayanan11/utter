@@ -43,3 +43,6 @@ targets:
         com.apple.security.app-sandbox: false
         com.apple.security.device.audio-input: true
         com.apple.security.automation.apple-events: true
+        # Without an Apple team ID, macOS 14 and 15 refuse to load the Swift library bundled in
+        # the app. Remove this once releases are signed with an Apple Developer ID.
+        com.apple.security.cs.disable-library-validation: true

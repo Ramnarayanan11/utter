@@ -8,18 +8,24 @@ Speech is turned into text on your Mac with OpenAI's Whisper model. No subscript
 
 ## Install
 
-Build it from source (takes a couple of minutes, needs Xcode 15+ on macOS 14+ with Apple Silicon):
+You need a Mac with Apple Silicon (M1 or newer) and macOS 14 or later. This is an early test release, so please [report anything that goes wrong](https://github.com/Ramnarayanan11/utter/issues).
+
+### Option 1: Download
+
+1. Download the `.dmg` file from the [latest release](https://github.com/Ramnarayanan11/utter/releases/latest).
+2. Open it and drag **Utter** into **Applications**.
+3. Open Utter. macOS will block it the first time, because this test release isn't checked by Apple yet.
+4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once per download.
+
+### Option 2: Homebrew
 
 ```bash
-git clone https://github.com/Ramnarayanan11/utter.git
-cd utter
-xcodegen generate   # brew install xcodegen, if you don't have it
-xcodebuild -project Utter.xcodeproj -scheme Utter -configuration Release -derivedDataPath build
-cp -R build/Build/Products/Release/Utter.app /Applications/
-open /Applications/Utter.app
+brew install --cask ramnarayanan11/tap/utter
 ```
 
-A ready-made download is coming.
+This removes the "downloaded from the internet" mark from Utter, so macOS skips the warning above. Use Option 1 if you'd rather keep that check.
+
+Prefer to build it yourself? See [Build from source](#build-from-source).
 
 ### First launch
 
@@ -80,9 +86,10 @@ How it works: your words are given to the speech model as a hint before it liste
 
 ## Updates
 
-There is no ready-made download yet, so update by pulling the latest code and building again (see [Install](#install)).
+Utter looks for a new version when it opens and every 6 hours. When one is out, you'll see a notification and a banner on the History page. Click **Update Now**:
 
-Utter already looks for new versions when it opens and every 6 hours. Once releases are published through Homebrew, you'll see a notification and a banner with an **Update Now** button.
+- **Installed with Homebrew:** Utter updates itself and reopens.
+- **Installed from the download:** the download page opens. Quit Utter, then drag the new version into Applications.
 
 After an update, macOS may switch off Utter's Accessibility access. The Setup page shows an orange mark if it does.
 
@@ -120,14 +127,18 @@ To see detailed logs, run the app from Terminal:
 
 ### Build from source
 
+Needs Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
 ```bash
 git clone https://github.com/Ramnarayanan11/utter.git
 cd utter
-xcodegen generate   # regenerates Utter.xcodeproj from project.yml
-open Utter.xcodeproj
+xcodegen generate
+xcodebuild -project Utter.xcodeproj -scheme Utter -configuration Release -derivedDataPath build
+cp -R build/Build/Products/Release/Utter.app /Applications/
+open /Applications/Utter.app
 ```
 
-Requires Xcode 15+ and macOS 14+. `./deploy.sh` installs the latest Debug build.
+For development, open `Utter.xcodeproj` in Xcode. `./deploy.sh` installs the latest Debug build.
 
 To regenerate the screenshots in `docs/screenshots`, see [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 

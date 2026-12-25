@@ -4,10 +4,14 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Utter</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.ramnarayanan11.utter</string>
 	<key>CFBundleName</key>
 	<string>Utter</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>3.0.2</string>
 	<key>CFBundleVersion</key>

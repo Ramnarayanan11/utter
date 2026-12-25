@@ -21,7 +21,6 @@ class UpdateChecker: ObservableObject {
     ]
     private static let releasesURL = URL(string: "https://github.com/Ramnarayanan11/utter/releases/latest")!
     nonisolated private static let tapCask = "ramnarayanan11/tap/utter"
-    nonisolated private static let tapName = "ramnarayanan11/tap"
     private static let notifiedKey = "updateNotifiedVersion"
     private static let brewPaths = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
     private static let checkInterval: TimeInterval = 6 * 60 * 60
@@ -84,29 +83,27 @@ class UpdateChecker: ObservableObject {
         }
     }
 
-    /// Upgrade via Homebrew, then relaunch. Without Homebrew, open the releases page.
+    /// Upgrade via Homebrew, then relaunch. If Utter wasn't installed with Homebrew, open the download page.
     func installUpdate() {
         guard let brew = Self.brewPaths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
             NSWorkspace.shared.open(Self.releasesURL)
             return
         }
 
+        let previous = state
         state = .updating
         Task.detached {
-            let result = Self.run(brew, ["update", "--quiet"])
-            let upgrade: (status: Int32, output: String)
-            if result.status != 0 {
-                upgrade = result
-            } else {
-                let installed = Self.run(brew, ["list", "--cask"]).output.split(separator: "\n").map(String.init)
-                if installed.contains("utter") {
-                    upgrade = Self.run(brew, ["upgrade", "--cask", "utter"])
-                } else {
-                    // Newer Homebrew refuses casks from taps that aren't trusted
-                    _ = Self.run(brew, ["trust", "--tap", Self.tapName])
-                    upgrade = Self.run(brew, ["install", "--cask", Self.tapCask])
+            let installed = Self.run(brew, ["list", "--cask"]).output.split(separator: "\n").map(String.init)
+            guard installed.contains("utter") else {
+                await MainActor.run {
+                    self.state = previous
+                    NSWorkspace.shared.open(Self.releasesURL)
                 }
+                return
             }
+            // The full cask name makes Homebrew trust Utter only, never the whole tap
+            let refresh = Self.run(brew, ["update", "--quiet"])
+            let upgrade = refresh.status == 0 ? Self.run(brew, ["upgrade", "--cask", Self.tapCask]) : refresh
             await MainActor.run {
                 if upgrade.status == 0 {
                     Self.relaunch()
